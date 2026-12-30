@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentra: The Birthday Edition</title>
+<meta name="claude:search" content="An interactive birthday website styled as a car showroom for a white Nissan Sentra B17. Visitors drive one lap of a race track, stopping at checkpoints for photos, friends’ letters and memories. Dark, champagne-accented design.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101112;--panel:#1c1e20;--line:#3a3c3f;--pearl:#e9e9e7;--silver:#a8a9a8;--gold:#c4a46e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(56px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--pearl);font:16px/1.65 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bodoni Moda',Georgia,serif;font-weight:500;line-height:1.1}
+h1{font-size:clamp(2.6rem,9vw,6rem)}h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:20px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:18px;overflow-x:auto;padding:14px 5vw;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{color:var(--silver);text-decoration:none;font-size:.85rem}
+section{padding:80px 5vw;max-width:1100px;margin:auto;border-bottom:1px solid var(--line)}
+p{max-width:62ch;color:var(--silver)}
+button{font:600 .95rem Inter,sans-serif;background:none;color:var(--pearl);border:1px solid var(--gold);padding:13px 24px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--gold);color:#101112}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pearl);outline-offset:3px}
+svg{width:100%;height:auto;margin:30px 0}
+.beam{opacity:0;transition:opacity 1.4s}.on .beam{opacity:1}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.pic{width:100%;aspect-ratio:16/9;background:var(--panel);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--silver);padding:16px;overflow:hidden}
+.pic img,.pic video{width:100%;height:100%;object-fit:contain}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 28px;margin-top:24px}dt{color:var(--silver)}
+#letter{margin-top:24px;border-left:2px solid var(--gold);padding-left:20px}
+#letter p {
+    white-space: pre-line;
+    font-size: 25px;
+    line-height: 1.8;
+}
+#end{text-align:center}#end p{margin:16px auto}
+#sound{position:fixed;right:14px;bottom:calc(14px);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-top:10px;background:var(--panel);color:var(--pearl)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.beam{transition:none}}
+section{display:none;border:0;padding-top:40px;min-height:90vh}section.open{display:block}
+#track{margin:16px 0;touch-action:manipulation}
+#track .cp{cursor:pointer}#track .cp circle{fill:#1c1e20;stroke:#c4a46e;stroke-width:3}
+#track .cp.done circle{fill:#c4a46e}#track .cp text{fill:#e9e9e7;font:600 15px Inter,sans-serif;text-anchor:middle}#track .cp.done text.n{fill:#101112}
+#track .cp.locked{opacity:.45;cursor:default}
+.back{margin-bottom:28px}
+#driver.open{display:flex;flex-direction:column;max-width:1500px;min-height:100vh;padding:24px 3vw 70px}#driver h2{font-size:clamp(2rem,6vw,4.5rem)}#driver .back,#collection .back{align-self:flex-start}
+.profile{flex:1;display:grid;grid-template-columns:3fr 2fr;gap:20px}.profile .pic{aspect-ratio:auto;height:100%;min-height:55vh}.profile dl{margin:0;grid-template-columns:1fr;gap:0;align-content:stretch}.profile dt{border-top:1px solid var(--line);padding-top:14px;align-self:end}.profile dd{font:500 clamp(1.4rem,2.6vw,2.2rem)/1.2 'Bodoni Moda',Georgia,serif;padding-bottom:14px}
+@media(max-width:700px){.profile{grid-template-columns:1fr}}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#gallery .tile{aspect-ratio:1;padding:4px;border-color:var(--line);font-weight:400;font-size:.8rem;min-width:0}#gallery .tile:hover{border-color:var(--gold);background:var(--panel);color:var(--pearl)}#gallery .tile img,#gallery .tile video{object-fit:cover;pointer-events:none}
+dialog{margin:auto;width:min(94vw,1000px);background:var(--bg);color:var(--pearl);border:1px solid var(--gold);padding:14px}dialog::backdrop{background:#000d}dialog .pic{aspect-ratio:auto;height:70vh;margin-bottom:12px}
+html,body{height:100%;overflow:hidden}
+body section.open{display:flex;flex-direction:column;height:100%;min-height:0!important;padding:16px 4vw 64px!important;overflow:hidden}
+section.open>*{flex:none}
+section h1{font-size:clamp(1.6rem,min(8vw,8vh),5rem)}section h2,#driver h2{font-size:clamp(1.4rem,min(6vw,6vh),3.5rem);margin-bottom:6px}
+.back{margin-bottom:10px;padding:8px 16px;align-self:flex-start}.row{margin:10px 0 0;gap:8px}.row button{padding:8px 14px}
+.pic{position:relative;min-height:0}.pic img,.pic video{position:absolute;inset:0}
+section.open>#car,section.open>#track,section.open>#main,section.open>.profile,section.open>#gallery,section.open>#letter,section.open>#group{flex:1 1 0;min-height:0}
+#car,#track{height:100%;margin:8px 0}#main{aspect-ratio:auto;margin-top:8px!important}
+.profile{margin-top:8px;grid-template-rows:minmax(0,1fr)}.profile .pic{min-height:0}.profile dl{min-height:0;align-content:space-evenly}.profile dt{padding-top:4px;font-size:.8rem}.profile dd{font-size:clamp(.95rem,3vh,2rem);padding-bottom:4px}
+@media(max-width:700px){.profile{grid-template-rows:minmax(0,1fr) auto}.profile dl{grid-template-columns:1fr 1fr;column-gap:12px}}
+#gallery{margin-top:8px;grid-template-rows:repeat(3,minmax(0,1fr))}#gallery .tile{aspect-ratio:auto}
+#letter{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:16px;border:0;padding:0}#letter .pic{grid-row:1/3;aspect-ratio:auto}#letter p{overflow:auto;min-height:0}
+@media(max-width:600px){#letter{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}#letter .pic{grid-row:auto}}
+#arrival,#race,#journey{justify-content:center}#race button,#arrival button{align-self:center}
+#end .back{align-self:center}#group{aspect-ratio:auto;margin:10px 0!important}#end p{margin:4px auto}
+dialog .pic{height:65vh;height:65dvh}
+#memory{padding:8px;border-color:var(--line)}#memory:hover{background:var(--panel);color:var(--pearl)}#memory img,#memory video{pointer-events:none}
+body section.open,#driver.open{max-width:none;width:100%;padding:10px 10px calc(58px)!important}
+section p{max-width:none}.pic img,.pic video{object-fit:cover}dialog .pic img,dialog .pic video{object-fit:contain}
+.row{width:100%}.row button{flex:1 1 auto}
+#race button,#arrival button,#end .back{align-self:stretch}.back{align-self:stretch!important}
+#track{overflow:visible;margin:0}
+#arrival h1{font-size:clamp(2rem,min(13vw,11vh),7rem)}#arrival{justify-content:space-between!important}#arrival button{padding:18px}
+body section.open,#driver.open{padding-bottom:10px!important}
+#sound{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;right:10px;width:112px;height:42px;padding:0}
+.back{margin-right:122px;height:42px}#race h2,#race p{padding-right:122px}#arrival.open{padding-top:62px!important}
+#arrival h1{font-size:clamp(2.2rem,min(17vw,12vh),8rem)}
+@media(max-width:700px){.profile dl{grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline}.profile dt{align-self:baseline}}
+@media(max-width:600px){#letter{grid-template-rows:minmax(0,1fr) auto auto}#letter p{max-height:30vh}}
+section>h1,section>h2,section>p,#driver>h2{text-align:center;width:100%}
+#race h2,#race p{padding-right:0}#race.open{padding-top:62px!important}
+</style>
+</head>
+<body>
+
+<section id="arrival" class="open">
+<h1>Some cars are more than just machines.</h1>
+<p>A private showroom, built by your crew for one driver.</p>
+<svg id="car" viewBox="40 60 760 190" role="img" aria-label="White boxy sedan with headlights">
+<polygon class="beam" points="660,150 800,115 800,225 660,168" fill="#fff0b8" opacity=".5"/>
+<path fill="#e9e9e7" d="M80 190V140l20-10 120-8 70-62h180l90 62 100 14 12 20v34z"/>
+<path fill="#25282b" d="M240 122l57-49h77v49zM388 73h75l68 49H388z"/>
+<path stroke="#a8a9a8" stroke-width="3" d="M80 162H672M381 73v112"/>
+<rect x="642" y="147" width="26" height="14" fill="#c4a46e"/><rect x="80" y="142" width="16" height="20" fill="#9b3030"/>
+<g fill="#08090a" stroke="#a8a9a8" stroke-width="12"><circle cx="200" cy="192" r="36"/><circle cx="560" cy="192" r="36"/></g>
+<path stroke="#3a3c3f" stroke-width="2" d="M20 234h760"/>
+</svg>
+<button id="enter">Start engine</button>
+</section>
+
+<section id="race">
+<h2>One lap for the birthday driver</h2>
+<p id="hud" aria-live="polite"></p>
+<svg id="track" viewBox="0 0 800 500" aria-label="Race track with six checkpoints">
+<g id="world"><path id="road" d="M150 420H620C740 420 760 300 680 260S600 190 690 140S690 50 580 60L420 80C330 92 350 200 270 200S200 60 120 80S40 190 70 300S70 420 150 420Z" fill="none" stroke="#34373a" stroke-width="54"/>
+<path d="M150 420H620C740 420 760 300 680 260S600 190 690 140S690 50 580 60L420 80C330 92 350 200 270 200S200 60 120 80S40 190 70 300S70 420 150 420Z" fill="none" stroke="#a8a9a8" stroke-width="2" stroke-dasharray="12 14"/>
+<path d="M150 393v54" stroke="#fff" stroke-width="10" stroke-dasharray="9 9"/>
+<g id="marks"></g>
+<g id="racer"><rect x="-24" y="-13" width="48" height="26" rx="7" fill="#fff" stroke="#101112" stroke-width="2"/><path d="M-10-10h8v20h-8zM6-10h7v20H6z" fill="#25282b"/><path d="M22-9v5M22 4v5" stroke="#e0b64f" stroke-width="4"/></g></g>
+</svg>
+<button id="drive"></button>
+</section>
+
+<section id="showroom"><button class="back">Back to the track</button>
+<h2>Nissan Sentra B17</h2>
+<p>The white classic, presented as the one-of-one Birthday Edition.</p>
+<div class="pic" id="main" style="margin-top:24px"></div>
+<div class="row" id="views"></div>
+</section>
+
+<section id="driver"><button class="back">Back to the track</button>
+<h2>Every legend has a driver.</h2>
+<div class="profile"><div class="pic" id="portrait"></div>
+<dl><dt>Driver</dt><dd class="name">John Paul Maristela</dd><dt>Machine</dt><dd>Nissan Sentra B17</dd><dt>Specialty</dt><dd>Making every ride memorable</dd><dt>Main character energy</dt><dd>Maxed</dd><dt>Status</dt><dd>IDGAF</dd></dl></div>
+</section>
+
+<section id="collection"><button class="back">Back to the track</button><h2>The collection</h2><div class="grid" id="gallery"></div></section>
+
+<section id="crew"><button class="back">Back to the track</button>
+<h2>Your crew</h2><p>Choose a name to open their letter.</p>
+<div class="row" id="members"></div><div id="letter" aria-live="polite"></div>
+</section>
+
+<section id="journey"><button class="back">Back to the track</button>
+<h2>Miles and memories</h2><p>Choose a stop along the road.</p>
+<div class="row" id="stops"></div><div class="profile"><button class="pic" id="memory"></button>
+<dl aria-live="polite"><dt>Date</dt><dd id="m2"></dd><dt>Riding along</dt><dd id="m3"></dd><dt>Destination</dt><dd id="m4"></dd><dt>The Journey in One Word</dt><dd id="m5"></dd></dl></div>
+</section>
+
+<section id="end"><button class="back">Back to the track</button>
+<h2>The road goes on.</h2>
+<p>Another year, another chapter, and a thousand memories still to make.</p>
+<h1>Happy Birthday, <span class="name"!></span></h1>
+<div class="pic" id="group" style="margin:30px 0"></div>
+<p>Wherever life takes you, we’re glad to be part of the ride.</p>
+</section>
+<dialog id="viewer" aria-label="Garage viewer"><div class="pic" id="big"></div><button id="close">Close</button></dialog>
+<button id="sound" aria-pressed="false">Sound off</button>
+
+<script>
+// ===== EDIT HERE. Photo/video values: a file path such as "assets/front.jpg" =====
+const CONFIG = {
+  name: "John Paul Maristela",
+  car: [["Front","assets/front.jpg"],["Side","assets/side.jpg"],["Rear","assets/rear.jpg"],["Interior","assets/interior.jpg"]],
+  portrait: "assets/japes.jpg", group: "assets/group.jpg", music: "",
+  // Garage: 9 tiles. Put the file path inside the empty quotes.
+  gallery: [
+    ["Quick Night Market - Maristela Fam", "assets/video1.mp4"],
+    ["Photo or video 2", "assets/video5.mp4"],
+    ["Photo or video 3", "assets/video9.mp4"],
+    ["Photo or video 4", "assets/photo4.jpg"],
+    ["Day 2 Ilocos Sur - Maristela Fam", "assets/photo2.jpg"],
+    ["Photo or video 6", "assets/photo6.jpg"],
+    ["Photo or video 7", "assets/photo7.jpg"],
+    ["Photo or video 8", "assets/photo8.jpg"],
+    ["Maristela Fam Roadtrip 2026", "assets/photo3.jpg"]
+  ],
+  // Pit stop letters. Delete a line if you only need 3.
+  crew: [
+    {name:"The Driver", photo:"assets/japes.jpg", letter:"\n  Birthday Boy's Iconic Lines:\n\n1. Kayo na magbuhat pre pagod na 'ko kakadrive\n\n2. Paggising ko ako nalang dapat iniintay ha\n\n3. Panget/Haggard na ba ako?\n\n4. Sino na namang umihi nang nakababa 'yung toilet seat!?\n\n5. Hanap niyo ko lalake\n\n\n Mga notes lagi ni bakla: \n\n1. Noms?\n\n2. Wtg?\n\n3. Throttle Theraphy\n\n 4. *location\n\n 5. Silent battles"},
+    {name:"The Substitute Driver", photo:"assets/jemwel.jpg", letter:"Write the birthday message here."},
+    {name:"The Passenger Prince", photo:"assets/jemar.jpg", letter:"Write the birthday message here."},
+    {name:"The DJ", photo:"assets/ace.jpg", letter:"Happy Birthday, Baklang papwet na power bottom!\n\n Very thankful kami sa buhay na ibinigay sa'yo dahil we're one of the few people na nakakaranas ng love na mayroon ka. Hindi ko na masyadong hahabaan kasi alam mo namang naci cringe ako sa mga ganitong bagay (unless jowa ko kasi mas mahaba pa sa thesis mga messages ko lagi whahahaaha) pero magsulat pa rin ako ng konti kasi you deserve to know just how much we appreciate you.\n\nThank you sa pagiging unofficial sponky mo bakla, from sasakyan to expenses talagang hindi ka nanghihinayang as long as alam mong kami rin naman 'yung nakikinabang. Sana hindi ka magbago (well magbago ng konti kasi you really have to filter people out kasi not everyone will appreciate the effort that you're putting into friendships) pero 'yon, 'di man ako makabawi sa ngayon pa kasi alam mo naman, college so lagi rin gipit expenses ng bading na 'to, pero once na pumaldo ako sa bohai ikaw ang kauna unahan kong maaalala.\n\nAnd even if ikaw nga 'yung palaging sumasagot ng expenses, please don't instill sa sarili mo na andito lang kami pag meron ka, mahal ka namin may pera ka man or wala, kahit day zeroes pa 'yan.\n\nAndito lang me lagi for you bading kahit ano pa 'yan, medyo tamad lang ako magchat pero I think gets mo naman ako AHHAAHAHAHAHAHHAHA.\n\n'Yun lang bading, enjoy your day! I'm sorry hindi ako nakasama sa pagsalubong, I would've wanted to pero prioritize ko muna fam ko today kasi minsan lang kami macomplete, bawi me sa'yo bading. Happy Birthday!!"}
+  ],
+  // Memory lane: button name, photo or video, date, riding along, destination, title
+  stops: [
+    ["The Beginning", "assets/first.mp4", "July 01, 2026", "Ace, Cheska, Japes, Jemar, Jemwel, ", "Tikob Lake, Quezon", "Takbo!"],
+    ["First Adventure", "assets/laiya.mp4", "July 04/05 2026", "Ace, Cheska, Japes, Jemar, Jemwel", "Laiya, Batangas", "Barangay"],
+    ["The Unforgettable", "assets/mahaba.mp4", "October 22-26 2026", "Ace, Japes, Jemar, Jemwel, Mary, Sandra, Xian, Arnold", "Baguio - Vigan - Pagudpud", "Mahabaaaaaaaa"],
+    ["Most Recent", "assets/recent.mp4", "December 25, 2026", "Ace, Japes, Jemar, Jemwel, Maryanne, Jamie, Anak ni Jamie", "Enchanted Kingdom, Laguna", "Wet"],
+    ["What’s next", "assets/next.mp4", "Decades from now", "Ace, Japes, Jemar, Jemwel", "Hell", "Makasalanan"]
+  ]
+};
+// ================================================================================
+const $ = id => document.getElementById(id);
+function show(el, src, label){
+  el.textContent = "";
+  if(!src){ el.textContent = label + " goes here"; return; }
+  const video = /\.(mp4|webm|mov)$/i.test(src) || src.startsWith("data:video");
+  const m = document.createElement(video ? "video" : "img");
+  m.src = src; if(video) m.controls = true; else m.alt = label;
+  el.append(m);
+}
+function buttons(box, items, pick){
+  items.forEach(item => {
+    const b = document.createElement("button");
+    b.textContent = item.name || item[0]; b.setAttribute("aria-pressed","false");
+    b.onclick = () => { [...box.children].forEach(c => c.setAttribute("aria-pressed", c===b)); pick(item); };
+    box.append(b);
+  });
+}
+document.querySelectorAll(".name").forEach(e => e.textContent = CONFIG.name);
+buttons($("views"), CONFIG.car, c => show($("main"), c[1], c[0]+" photo"));
+$("views").firstChild.click();
+show($("portrait"), CONFIG.portrait, "His portrait");
+show($("group"), CONFIG.group, "Group photo");
+let resume = false;
+CONFIG.gallery.forEach(g => {
+  const d = document.createElement("button"); d.className = "pic tile"; d.setAttribute("aria-label","Enlarge "+g[0]); show(d,g[1],g[0]);
+  const v = d.querySelector("video"); if(v){ v.controls = false; v.muted = v.loop = v.playsInline = true; }
+  d.onclick = () => {
+    show($("big"),g[1],g[0]); $("viewer").showModal();
+    const b = $("big").querySelector("video");
+    if(b){ resume = playing; if(playing) setSound(false); b.play().catch(()=>{}); }
+  };
+  $("gallery").append(d);
+});
+$("close").onclick = () => $("viewer").close();
+$("viewer").onclose = () => { $("big").textContent = ""; if(resume) setSound(true); resume = false; };
+buttons($("members"), CONFIG.crew, f => {
+  const pic = document.createElement("div"), h = document.createElement("h3"), p = document.createElement("p");
+  pic.className = "pic"; show(pic, f.photo, f.name+"’s photo"); h.textContent = "From "+f.name; p.textContent = f.letter;
+  $("letter").replaceChildren(pic, h, p);
+});
+buttons($("stops"), CONFIG.stops, s => {
+  const box = $("memory"), label = s[0]+" photo or video";
+  show(box, s[1], label);
+  const v = box.querySelector("video"); if(v){ v.controls = false; v.muted = v.loop = v.playsInline = v.autoplay = true; }
+  [2,3,4,5].forEach(i => $("m"+i).textContent = s[i]);
+  box.setAttribute("aria-label","Enlarge "+label);
+  box.onclick = () => {
+    if(!s[1]) return;
+    show($("big"), s[1], label); $("viewer").showModal();
+    const b = $("big").querySelector("video");
+    if(b){ resume = playing; if(playing) setSound(false); b.play().catch(()=>{}); }
+  };
+});
+$("stops").firstChild.click();
+
+let ctx, timer, song, playing = false;
+function tone(freq, end, secs, type, vol){
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = type; o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(end,t+secs);
+  g.gain.setValueAtTime(.001,t); g.gain.exponentialRampToValueAtTime(vol,t+.15); g.gain.exponentialRampToValueAtTime(.001,t+secs);
+  o.connect(g).connect(ctx.destination); o.start(); o.stop(t+secs);
+}
+function setSound(on){
+  playing = on; $("sound").textContent = on ? "Sound on" : "Sound off"; $("sound").setAttribute("aria-pressed",on);
+  clearInterval(timer); if(song) song.pause();
+  try{
+    ctx = ctx || new AudioContext(); ctx.resume();
+    if(!on){ ctx.suspend(); return; }
+    if(CONFIG.music){ song = song || new Audio(CONFIG.music); song.loop = true; song.play().catch(()=>{}); return; }
+    const chords = [[220,277,330],[175,220,262],[196,247,294]]; let i = 0;
+    const pad = () => chords[i++%3].forEach(f => tone(f,f,4,"sine",.025));
+    pad(); timer = setInterval(pad,3800);
+  }catch(e){}
+}
+$("sound").onclick = () => setSound(!playing);
+const stations = [["showroom","Showroom"],["driver","Driver's Profile"],["collection","Garage"],["crew","Pit stop"],["journey","Memory lane"],["end","Finish line"]];
+const road = $("road"), length = road.getTotalLength(), NS = "http://www.w3.org/2000/svg";
+let reached = 0, moving = false;
+function place(f){
+  const a = road.getPointAtLength(f*length % length), b = road.getPointAtLength((f*length+3) % length);
+  $("racer").setAttribute("transform",`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`);
+}
+function open(id){
+  document.querySelectorAll("section").forEach(e => e.classList.toggle("open", e.id===id));
+  document.querySelectorAll("video").forEach(v => v.pause());
+  $(id).querySelectorAll("#gallery video, #memory video").forEach(v => v.play().catch(()=>{}));
+  scrollTo({top:0,behavior:"instant"});
+}
+function update(){
+  [...$("marks").children].forEach((g,i) => { g.classList.toggle("done",i<reached); g.classList.toggle("locked",i>reached); g.setAttribute("tabindex", i<reached ? 0 : -1); });
+  const next = stations[reached];
+  $("hud").textContent = next ? `Checkpoints cleared: ${reached} of 6. Next: ${next[1]}.` : "Lap complete. Tap any checkpoint to visit it again.";
+  $("drive").textContent = next ? "Drive to " + next[1].toLowerCase() : "See the birthday finale";
+}
+function drive(){
+  if(moving) return;
+  if(reached === 6) return open("end");
+  moving = true;
+  const from = reached/6, to = (reached+1)/6, t0 = performance.now();
+  const ms = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 2200;
+  if(playing) try{ tone(55,160,2,"sawtooth",.07); }catch(e){}
+  requestAnimationFrame(function step(t){
+    const k = ms ? Math.min(1,Math.max(0,(t-t0)/ms)) : 1;
+    place(from + (to-from)*(k<.5 ? 2*k*k : 1-2*(1-k)*(1-k)));
+    if(k<1) return requestAnimationFrame(step);
+    setTimeout(() => { moving = false; const id = stations[reached++][0]; update(); open(id); }, 350);
+  });
+}
+function orient(){
+  const tall = innerHeight > innerWidth;
+  $("track").setAttribute("viewBox", tall ? "0 0 500 800" : "20 0 760 470");
+  $("world").setAttribute("transform", tall ? "translate(500 0) rotate(90)" : "");
+  $("marks").querySelectorAll("g").forEach(g => {
+    const c = g.firstChild;
+    g.setAttribute("transform", tall ? `rotate(-90 ${c.getAttribute("cx")} ${c.getAttribute("cy")})` : "");
+  });
+}
+addEventListener("resize", orient);
+stations.forEach((st,i) => {
+  const pt = road.getPointAtLength((i+1)/6*length % length), g = document.createElementNS(NS,"g");
+  g.setAttribute("class","cp"); g.setAttribute("role","button"); g.setAttribute("aria-label",st[1]);
+  g.innerHTML = `<circle cx="${pt.x}" cy="${pt.y}" r="19"/><text class="n" x="${pt.x}" y="${pt.y+5}">${i+1}</text><text x="${pt.x}" y="${pt.y-35}">${st[1]}</text>`;
+  g.onclick = () => { if(moving) return; if(i<reached) open(st[0]); else if(i===reached) drive(); };
+  g.onkeydown = e => { if(e.key==="Enter") g.onclick(); };
+  $("marks").append(g);
+});
+$("drive").onclick = drive;
+orient();
+$("members").firstChild.click();
+document.querySelectorAll(".back").forEach(b => b.onclick = () => open("race"));
+$("enter").onclick = () => {
+  $("car").classList.add("on"); setSound(true);
+  try{ tone(40,130,1.6,"sawtooth",.12); }catch(e){}
+  setTimeout(() => { open("race"); place(0); }, 1500);
+};
+update();
+ 
+</script>
+</body>
+</html>
